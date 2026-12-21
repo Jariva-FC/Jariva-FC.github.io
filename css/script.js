@@ -46,7 +46,8 @@ async function carregarJogos() {
             *,
             adversario:times!partidas_adversario_id_fkey (
                 nome,
-                escudo_url
+                escudo_url,
+                instagram_url
             )
         `)
         .order("data_partida", { ascending: false });
@@ -111,6 +112,7 @@ async function carregarJogos() {
 
         const nomeJariva = document.createElement("strong");
         nomeJariva.textContent = "JARIVA FC";
+
         timeJariva.append(escudoJariva, nomeJariva);
 
         const placar = document.createElement("div");
@@ -124,6 +126,7 @@ async function carregarJogos() {
 
         const golsAdversario = document.createElement("strong");
         golsAdversario.textContent = adversario;
+
         placar.append(golsJariva, separador, golsAdversario);
 
         const timeAdversario = document.createElement("div");
@@ -133,11 +136,30 @@ async function carregarJogos() {
         escudoAdversario.src = jogo.adversario?.escudo_url || "";
         escudoAdversario.alt = jogo.adversario?.nome || "Escudo do adversário";
 
+        // Torna o escudo clicável e direciona ao Instagram do adversário
+        if (jogo.adversario?.instagram_url) {
+            const linkInstagram = document.createElement("a");
+            linkInstagram.href = jogo.adversario.instagram_url;
+            linkInstagram.target = "_blank";
+            linkInstagram.rel = "noopener noreferrer";
+            linkInstagram.className = "opponent-instagram-link";
+            linkInstagram.setAttribute(
+                "aria-label",
+                `Instagram de ${jogo.adversario.nome}`
+            );
+
+            linkInstagram.appendChild(escudoAdversario);
+            timeAdversario.appendChild(linkInstagram);
+        } else {
+            timeAdversario.appendChild(escudoAdversario);
+        }
+
         const nomeAdversario = document.createElement("strong");
         nomeAdversario.textContent =
             (jogo.adversario?.nome || "ADVERSÁRIO").toUpperCase();
 
-        timeAdversario.append(escudoAdversario, nomeAdversario);
+        timeAdversario.append(nomeAdversario);
+
         principal.append(timeJariva, placar, timeAdversario);
 
         const rodape = document.createElement("div");
