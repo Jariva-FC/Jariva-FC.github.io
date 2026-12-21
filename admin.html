@@ -113,6 +113,18 @@
             color-scheme: dark;
         }
 
+        input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .file-help {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: -9px;
+            margin-bottom: 16px;
+        }
+
         .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -294,10 +306,15 @@
 
             <form id="matchForm">
 
-                <label for="adversario">Adversário</label>
-                <select id="adversario" required>
-                    <option value="">Carregando times...</option>
-                </select>
+                <label for="adversarioNome">Nome do adversário</label>
+                <input type="text" id="adversarioNome" placeholder="Ex.: União Tiradentes" maxlength="100" required>
+
+                <label for="instagram">Instagram do adversário</label>
+                <input type="url" id="instagram" placeholder="https://instagram.com/time" required>
+
+                <label for="escudo">Escudo do adversário</label>
+                <input type="file" id="escudo" accept="image/png,image/jpeg,image/webp" required>
+                <div class="file-help">Envie PNG, JPG ou WEBP (máximo de 5 MB).</div>
 
                 <div class="grid">
                     <div>
@@ -375,7 +392,6 @@
         }
 
         mostrarPainel();
-        await carregarTimes();
         await carregarPartidas();
         return true;
     }
@@ -413,66 +429,100 @@
         loginMessage.textContent = "Você saiu do painel.";
     }
 
-    // CARREGAR ADVERSÁRIOS
-    async function carregarTimes() {
-        const select = document.getElementById("adversario");
-
-        const { data, error } = await db
-            .from("times")
-            .select("id, nome")
-            .order("nome");
-
-        if (error) {
-            select.innerHTML = '<option value="">Erro ao carregar times</option>';
-            formMessage.textContent = "Erro ao carregar adversários: " + error.message;
-            return;
-        }
-
-        select.innerHTML = '<option value="">Selecione o adversário</option>';
-
-        data.forEach(time => {
-            const option = document.createElement("option");
-            option.value = time.id;
-            option.textContent = time.nome;
-            select.appendChild(option);
-        });
-    }
-
-    // CADASTRAR PARTIDA
+    // CADASTRAR ADVERSÁRIO E PARTIDA
     document.getElementById("matchForm").addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const saveBtn = document.getElementById("saveBtn");
-        saveBtn.disabled = true;
-        saveBtn.textContent = "SALVANDO...";
+        const nome = document.getElementById("adversarioNome").value.trim();
+        const instagram = document.getElementById("instagram").value.trim();
+        const arquivo = document.getElementById("escudo").files[0];
 
-        const partida = {
-            adversario_id: Number(document.getElementById("adversario").value),
-            data_partida: document.getElementById("data").value,
-            hora_partida: document.getElementById("hora").value,
-            competicao: document.getElementById("competicao").value.trim(),
-            local_partida: document.getElementById("local").value.trim(),
-            gols_jariva: null,
-            gols_adversario: null,
-            status: "agendada"
-        };
-
-        const { error } = await db
-            .from("partidas")
-            .insert(partida);
-
-        saveBtn.disabled = false;
-        saveBtn.textContent = "CADASTRAR PARTIDA";
-
-        if (error) {
-            formMessage.textContent = "Erro ao cadastrar: " + error.message;
+        if (!arquivo) {
+            formMessage.textContent = "Selecione o escudo do adversário.";
             return;
         }
 
-        formMessage.textContent = "Partida cadastrada com sucesso!";
+        if (!["image/png", "image/jpeg", "image/webp"].includes(arquivo.type)) {
+            formMessage.textContent = "O escudo precisa estar em PNG, JPG ou WEBP.";
+            return;
+        }
 
-        document.getElementById("matchForm").reset();
-        await carregarPartidas();
+        if (arquivo.size > 5 * 1024 * 1024) {
+            formMessage.textContent = "O escudo deve ter no máximo 5 MB.";
+            return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "ENVIANDO ESCUDO...";
+
+        try {
+            const extensao = arquivo.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+            const caminho = "times/" + crypto.randomUUID() + "." + extensao;
+
+            const { error: uploadError } = await db.storage
+                .from("escudos")
+                .upload(caminho, arquivo, {
+                    cacheControl: "3600",
+                    upsert: false,
+                    contentType: arquivo.type
+                });
+
+            if (uploadError) {
+                throw new Error("Erro ao enviar escudo: " + uploadError.message);
+            }
+
+            const { data: urlData } = db.storage
+                .from("escudos")
+                .getPublicUrl(caminho);
+
+            saveBtn.textContent = "CADASTRANDO TIME...";
+
+            const { data: time, error: timeError } = await db
+                .from("times")
+                .insert({
+                    nome: nome,
+                    instagram_url: instagram,
+                    escudo_url: urlData.publicUrl
+                })
+                .select("id")
+                .single();
+
+            if (timeError) {
+                throw new Error("Escudo enviado, mas não foi possível cadastrar o adversário: " + timeError.message);
+            }
+
+            saveBtn.textContent = "CADASTRANDO PARTIDA...";
+
+            const partida = {
+                adversario_id: time.id,
+                data_partida: document.getElementById("data").value,
+                hora_partida: document.getElementById("hora").value,
+                competicao: document.getElementById("competicao").value.trim(),
+                local_partida: document.getElementById("local").value.trim(),
+                gols_jariva: null,
+                gols_adversario: null,
+                status: "agendada"
+            };
+
+            const { error: partidaError } = await db
+                .from("partidas")
+                .insert(partida);
+
+            if (partidaError) {
+                throw new Error("Adversário cadastrado, mas houve erro ao criar a partida: " + partidaError.message);
+            }
+
+            formMessage.textContent = "Adversário e partida cadastrados com sucesso!";
+            document.getElementById("matchForm").reset();
+            await carregarPartidas();
+
+        } catch (error) {
+            formMessage.textContent = error.message || "Ocorreu um erro ao cadastrar.";
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "CADASTRAR PARTIDA";
+        }
     });
 
     // CARREGAR PARTIDAS
