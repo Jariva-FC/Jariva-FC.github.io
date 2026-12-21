@@ -185,31 +185,18 @@ async function carregarUltimoResultado() {
     const imagem = document.getElementById("resultOpponentCrest");
     const link = document.getElementById("resultOpponentLink");
 
-    if (!imagem || !link || typeof supabaseClient === "undefined") return;
-
-    const { data, error } = await supabaseClient
-        .from("times")
-        .select("nome, escudo_url, instagram_url")
-        .eq("nome", "União Tiradentes")
-        .maybeSingle();
-
-    if (error || !data) {
-        console.error("Erro ao carregar escudo do último resultado:", error);
+    if (!imagem || !link) {
+        console.error("Elementos do último resultado não encontrados.");
         return;
     }
 
-    if (data.escudo_url) {
-        imagem.src = data.escudo_url;
-    }
+    imagem.src = "https://fykexszruwekjkwexkql.supabase.co/storage/v1/object/public/escudos-adversarios/uniao_tiradentes.jpg";
 
-    if (data.instagram_url) {
-        link.href = data.instagram_url;
-    } else {
-        link.removeAttribute("href");
-        link.removeAttribute("target");
-    }
+    imagem.alt = "Escudo do União Tiradentes";
 
-    imagem.alt = `Escudo do ${data.nome}`;
+    link.href = "https://www.instagram.com/uniaotiradentesftc/";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
 }
 
 carregarUltimoResultado();
