@@ -58,6 +58,8 @@ async function carregarJogos() {
         return;
     }
 
+    atualizarEstatisticasJogos(data);
+
     if (!data || data.length === 0) {
         container.textContent = "Nenhum jogo cadastrado ainda.";
         return;
