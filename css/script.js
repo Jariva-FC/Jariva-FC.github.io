@@ -199,3 +199,42 @@ async function carregarUltimoResultado() {
 }
 
 carregarUltimoResultado();
+
+function atualizarEstatisticasJogos(partidas) {
+    const finalizadas = partidas.filter(jogo =>
+        String(jogo.status || "").trim().toLowerCase() === "finalizada"
+    );
+
+    let vitorias = 0;
+    let empates = 0;
+    let derrotas = 0;
+    let golsMarcados = 0;
+    let golsSofridos = 0;
+
+    finalizadas.forEach(jogo => {
+        const jariva = Number(jogo.gols_jariva ?? 0);
+        const adversario = Number(jogo.gols_adversario ?? 0);
+
+        golsMarcados += jariva;
+        golsSofridos += adversario;
+
+        if (jariva > adversario) {
+            vitorias++;
+        } else if (jariva === adversario) {
+            empates++;
+        } else {
+            derrotas++;
+        }
+    });
+
+    const saldo = golsMarcados - golsSofridos;
+
+    document.getElementById("totalJogos").textContent = finalizadas.length;
+    document.getElementById("totalVitorias").textContent = vitorias;
+    document.getElementById("totalEmpates").textContent = empates;
+    document.getElementById("totalDerrotas").textContent = derrotas;
+    document.getElementById("totalGolsMarcados").textContent = golsMarcados;
+    document.getElementById("totalGolsSofridos").textContent = golsSofridos;
+    document.getElementById("saldoGols").textContent =
+        saldo > 0 ? `+${saldo}` : saldo;
+}
