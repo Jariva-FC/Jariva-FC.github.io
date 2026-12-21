@@ -10,7 +10,7 @@ if (menuButton && nav) {
 
 // Animações dos elementos
 const elements = document.querySelectorAll(
-    ".stat-box, .scorer-row, .sponsor-card, .match-card"
+    ".stat-box, .sponsor-card, .match-card"
 );
 
 if ("IntersectionObserver" in window) {
@@ -41,15 +41,15 @@ async function carregarJogos() {
     container.textContent = "Carregando jogos do Jariva...";
 
     const { data, error } = await supabaseClient
-    .from("partidas")
-    .select(`
-        *,
-        adversario:times!partidas_adversario_id_fkey (
-            nome,
-            escudo_url
-        )
-    `)
-    .order("data_partida", { ascending: false });
+        .from("partidas")
+        .select(`
+            *,
+            adversario:times!partidas_adversario_id_fkey (
+                nome,
+                escudo_url
+            )
+        `)
+        .order("data_partida", { ascending: false });
 
     if (error) {
         console.error("Erro ao buscar partidas:", error);
@@ -130,13 +130,13 @@ async function carregarJogos() {
         timeAdversario.className = "team opponent";
 
         const escudoAdversario = document.createElement("img");
-escudoAdversario.src = jogo.adversario?.escudo_url || "";
-escudoAdversario.alt = jogo.adversario?.nome || "Escudo do adversário";
+        escudoAdversario.src = jogo.adversario?.escudo_url || "";
+        escudoAdversario.alt = jogo.adversario?.nome || "Escudo do adversário";
 
-const nomeAdversario = document.createElement("strong");
-nomeAdversario.textContent =
-    (jogo.adversario?.nome || "ADVERSÁRIO").toUpperCase();
-        
+        const nomeAdversario = document.createElement("strong");
+        nomeAdversario.textContent =
+            (jogo.adversario?.nome || "ADVERSÁRIO").toUpperCase();
+
         timeAdversario.append(escudoAdversario, nomeAdversario);
         principal.append(timeJariva, placar, timeAdversario);
 
@@ -144,7 +144,9 @@ nomeAdversario.textContent =
         rodape.className = "game-footer";
 
         const local = document.createElement("span");
-        local.textContent = jogo.local_partida ? `📍 ${jogo.local_partida}` : "📍 Local não informado";
+        local.textContent = jogo.local_partida
+            ? `📍 ${jogo.local_partida}`
+            : "📍 Local não informado";
 
         const diferenca = document.createElement("span");
         diferenca.textContent = `${saldo > 0 ? "+" : ""}${saldo} ${Math.abs(saldo) === 1 ? "GOL" : "GOLS"}`;
@@ -155,102 +157,4 @@ nomeAdversario.textContent =
     });
 }
 
-
-
-async function carregarArtilharia() {
-    const container = document.getElementById("scorersContainer");
-    if (!container) return;
-
-    container.textContent = "Carregando artilharia...";
-
-    try {
-        const { data: jogadores, error: erroJogadores } =
-            await supabaseClient
-                .from("jogadores")
-                .select("id, nome, numero_camisa, ativo")
-                .eq("ativo", true);
-
-        if (erroJogadores) throw erroJogadores;
-
-        const { data: gols, error: erroGols } =
-            await supabaseClient
-                .from("gols")
-                .select("jogador_id, quantidade");
-
-        if (erroGols) throw erroGols;
-
-        const contagem = {};
-
-        (gols || []).forEach(gol => {
-            if (gol.jogador_id == null) return;
-
-            const id = String(gol.jogador_id);
-            contagem[id] =
-                (contagem[id] || 0) + Number(gol.quantidade || 0);
-        });
-
-        const ranking = (jogadores || [])
-            .map(jogador => ({
-                ...jogador,
-                totalGols: contagem[String(jogador.id)] || 0
-            }))
-            .sort((a, b) =>
-                b.totalGols - a.totalGols ||
-                a.nome.localeCompare(b.nome, "pt-BR")
-            );
-
-        container.replaceChildren();
-
-        const cabecalho = document.createElement("div");
-        cabecalho.className = "scorer-row header-row";
-
-        ["#", "JOGADOR", "JOGOS", "GOLS"].forEach(texto => {
-            const coluna = document.createElement("span");
-            coluna.textContent = texto;
-            cabecalho.appendChild(coluna);
-        });
-
-        container.appendChild(cabecalho);
-
-        ranking.forEach((jogador, indice) => {
-            const linha = document.createElement("div");
-            linha.className = "scorer-row";
-
-            const posicao = document.createElement("span");
-            posicao.textContent = indice + 1;
-
-            const nomeArea = document.createElement("div");
-            nomeArea.className = "player-mini";
-
-            const avatar = document.createElement("span");
-            avatar.className = "player-avatar";
-            avatar.textContent = jogador.nome.trim().charAt(0).toUpperCase();
-
-            const nome = document.createElement("span");
-            nome.textContent = jogador.nome;
-
-            nomeArea.append(avatar, nome);
-
-            const jogos = document.createElement("span");
-            jogos.textContent = "—";
-
-            const total = document.createElement("strong");
-            total.textContent = jogador.totalGols;
-
-            linha.append(posicao, nomeArea, jogos, total);
-            container.appendChild(linha);
-        });
-
-    
-} catch (erro) {
-    console.error("Erro ao carregar artilharia:", erro);
-    container.textContent =
-        "Erro: " + (erro.message || JSON.stringify(erro));
-}
-
-}
-
-
-
 carregarJogos();
-carregarArtilharia();
