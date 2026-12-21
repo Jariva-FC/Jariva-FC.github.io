@@ -1,1 +1,632 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080b09">
+
+    <title>Admin | Jariva FC</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold: #b88a3b;
+            --gold-light: #d4ad61;
+            --black: #030504;
+            --card: #101411;
+            --border: #252b26;
+            --white: #f5f5f5;
+            --muted: #929992;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 24px 16px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            font-family: 'Anton', sans-serif;
+            font-size: 27px;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: var(--gold-light);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        h2 {
+            font-family: 'Anton', sans-serif;
+            font-weight: 400;
+            font-size: 25px;
+            letter-spacing: .5px;
+            margin-bottom: 18px;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            background: #080b09;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: white;
+            padding: 13px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 16px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--gold);
+        }
+
+        input[type="date"], input[type="time"] {
+            color-scheme: dark;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 13px 17px;
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: var(--gold);
+            color: #080b09;
+            width: 100%;
+        }
+
+        .primary:hover {
+            background: var(--gold-light);
+        }
+
+        .secondary {
+            background: #252b26;
+            color: white;
+        }
+
+        .danger {
+            background: #482323;
+            color: #ffbaba;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .actions button {
+            flex: 1;
+            min-width: 115px;
+        }
+
+        .match {
+            background: #080b09;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 17px;
+            margin-top: 12px;
+        }
+
+        .match-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .opponent {
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .details {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            margin-top: 10px;
+        }
+
+        .status {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 6px 9px;
+            border-radius: 20px;
+            background: #253b2b;
+            color: #9be0a9;
+            white-space: nowrap;
+        }
+
+        .status.finished {
+            background: #303030;
+            color: #ccc;
+        }
+
+        .message {
+            font-size: 13px;
+            margin-top: 12px;
+            line-height: 1.5;
+            color: var(--gold-light);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .logout {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 9px 12px;
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+            padding: 25px 0;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 18px 12px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .brand {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div>
+            <div class="brand">JARIVA <span>FC</span></div>
+            <div class="subtitle">PAINEL ADMINISTRATIVO</div>
+        </div>
+
+        <button class="logout hidden" id="logoutBtn" onclick="sair()">
+            Sair
+        </button>
+    </header>
+
+    <!-- LOGIN -->
+    <section class="panel" id="loginSection">
+        <h2>Acesso restrito</h2>
+
+        <form id="loginForm">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" placeholder="Seu e-mail" required>
+
+            <label for="password">Senha</label>
+            <input id="password" type="password" placeholder="Sua senha" required>
+
+            <button class="primary" type="submit">ENTRAR NO PAINEL</button>
+        </form>
+
+        <div class="message" id="loginMessage"></div>
+    </section>
+
+    <!-- PAINEL -->
+    <main id="adminSection" class="hidden">
+
+        <section class="panel">
+            <h2>Cadastrar partida</h2>
+
+            <form id="matchForm">
+
+                <label for="adversario">Adversário</label>
+                <select id="adversario" required>
+                    <option value="">Carregando times...</option>
+                </select>
+
+                <div class="grid">
+                    <div>
+                        <label for="data">Data</label>
+                        <input type="date" id="data" required>
+                    </div>
+
+                    <div>
+                        <label for="hora">Horário</label>
+                        <input type="time" id="hora" required>
+                    </div>
+                </div>
+
+                <label for="competicao">Competição</label>
+                <input type="text" id="competicao" placeholder="Ex.: Amistoso" required>
+
+                <label for="local">Local da partida</label>
+                <input type="text" id="local" placeholder="Ex.: Gigantão do Floresta" required>
+
+                <button class="primary" id="saveBtn" type="submit">
+                    CADASTRAR PARTIDA
+                </button>
+
+                <div class="message" id="formMessage"></div>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Partidas cadastradas</h2>
+            <div id="matchesList">
+                <div class="empty">Carregando partidas...</div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    // CONFIGURAÇÃO DO SUPABASE
+    const SUPABASE_URL = "https://fykexszruwekjkwexkql.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_fWUZjsm9fJp29l-CP2_ClA_5pBFBTrn";
+
+    const ADMIN_ID = "0d308315-6fea-4f96-8da5-e7946ae88536";
+
+    const db = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    const loginSection = document.getElementById("loginSection");
+    const adminSection = document.getElementById("adminSection");
+    const loginMessage = document.getElementById("loginMessage");
+    const formMessage = document.getElementById("formMessage");
+
+    function mostrarPainel() {
+        loginSection.classList.add("hidden");
+        adminSection.classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+    }
+
+    function mostrarLogin() {
+        loginSection.classList.remove("hidden");
+        adminSection.classList.add("hidden");
+        document.getElementById("logoutBtn").classList.add("hidden");
+    }
+
+    async function verificarUsuario(user) {
+        if (!user || user.id !== ADMIN_ID) {
+            await db.auth.signOut();
+            mostrarLogin();
+            loginMessage.textContent = "Acesso não autorizado.";
+            return false;
+        }
+
+        mostrarPainel();
+        await carregarTimes();
+        await carregarPartidas();
+        return true;
+    }
+
+    // LOGIN
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        loginMessage.textContent = "Verificando acesso...";
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        const { data, error } = await db.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) {
+            loginMessage.textContent = "Não foi possível entrar. Confira seu e-mail e senha.";
+            return;
+        }
+
+        if (!(await verificarUsuario(data.user))) {
+            return;
+        }
+
+        loginMessage.textContent = "";
+    });
+
+    // SAIR
+    async function sair() {
+        await db.auth.signOut();
+        mostrarLogin();
+        loginMessage.textContent = "Você saiu do painel.";
+    }
+
+    // CARREGAR ADVERSÁRIOS
+    async function carregarTimes() {
+        const select = document.getElementById("adversario");
+
+        const { data, error } = await db
+            .from("times")
+            .select("id, nome")
+            .order("nome");
+
+        if (error) {
+            select.innerHTML = '<option value="">Erro ao carregar times</option>';
+            formMessage.textContent = "Erro ao carregar adversários: " + error.message;
+            return;
+        }
+
+        select.innerHTML = '<option value="">Selecione o adversário</option>';
+
+        data.forEach(time => {
+            const option = document.createElement("option");
+            option.value = time.id;
+            option.textContent = time.nome;
+            select.appendChild(option);
+        });
+    }
+
+    // CADASTRAR PARTIDA
+    document.getElementById("matchForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const saveBtn = document.getElementById("saveBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "SALVANDO...";
+
+        const partida = {
+            adversario_id: Number(document.getElementById("adversario").value),
+            data_partida: document.getElementById("data").value,
+            hora_partida: document.getElementById("hora").value,
+            competicao: document.getElementById("competicao").value.trim(),
+            local_partida: document.getElementById("local").value.trim(),
+            gols_jariva: null,
+            gols_adversario: null,
+            status: "agendada"
+        };
+
+        const { error } = await db
+            .from("partidas")
+            .insert(partida);
+
+        saveBtn.disabled = false;
+        saveBtn.textContent = "CADASTRAR PARTIDA";
+
+        if (error) {
+            formMessage.textContent = "Erro ao cadastrar: " + error.message;
+            return;
+        }
+
+        formMessage.textContent = "Partida cadastrada com sucesso!";
+
+        document.getElementById("matchForm").reset();
+        await carregarPartidas();
+    });
+
+    // CARREGAR PARTIDAS
+    async function carregarPartidas() {
+        const list = document.getElementById("matchesList");
+
+        const { data, error } = await db
+            .from("partidas")
+            .select("*, adversario:times!partidas_adversario_id_fkey(nome)")
+            .order("data_partida", { ascending: false });
+
+        if (error) {
+            list.innerHTML = '<div class="empty">Erro ao carregar partidas: ' +
+                escapar(error.message) + '</div>';
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            list.innerHTML = '<div class="empty">Nenhuma partida cadastrada.</div>';
+            return;
+        }
+
+        list.innerHTML = "";
+
+        data.forEach(partida => {
+            const finalizada = partida.status === "finalizada";
+
+            const dataFormatada = partida.data_partida
+                ? partida.data_partida.split("-").reverse().join("/")
+                : "Data não informada";
+
+            const horario = partida.hora_partida
+                ? partida.hora_partida.slice(0, 5)
+                : "Horário não informado";
+
+            const placar = finalizada
+                ? `${partida.gols_jariva} x ${partida.gols_adversario}`
+                : "A CONFIRMAR";
+
+            const card = document.createElement("div");
+            card.className = "match";
+
+            card.innerHTML = `
+                <div class="match-top">
+                    <div class="opponent">JARIVA FC × ${escapar(partida.adversario?.nome || "Adversário")}</div>
+                    <span class="status ${finalizada ? "finished" : ""}">
+                        ${finalizada ? "FINALIZADA" : "AGENDADA"}
+                    </span>
+                </div>
+
+                <div class="details">
+                    <strong>${placar}</strong><br>
+                    ${dataFormatada} • ${horario}<br>
+                    ${escapar(partida.competicao || "")}<br>
+                    ${escapar(partida.local_partida || "")}
+                </div>
+
+                <div class="actions">
+                    ${!finalizada ? `
+                        <button class="secondary" onclick="registrarPlacar(${partida.id})">
+                            Registrar placar
+                        </button>
+                    ` : ""}
+                    <button class="danger" onclick="excluirPartida(${partida.id})">
+                        Excluir
+                    </button>
+                </div>
+            `;
+
+            list.appendChild(card);
+        });
+    }
+
+    // REGISTRAR PLACAR
+    async function registrarPlacar(id) {
+        const golsJariva = prompt("Quantos gols o Jariva FC marcou?");
+        if (golsJariva === null) return;
+
+        const golsAdversario = prompt("Quantos gols o adversário marcou?");
+        if (golsAdversario === null) return;
+
+        const validar = valor =>
+            /^\d+$/.test(valor.trim()) && Number.isSafeInteger(Number(valor));
+
+        if (!validar(golsJariva) || !validar(golsAdversario)) {
+            alert("Digite apenas números inteiros iguais ou maiores que zero.");
+            return;
+        }
+
+        const { error } = await db
+            .from("partidas")
+            .update({
+                gols_jariva: Number(golsJariva),
+                gols_adversario: Number(golsAdversario),
+                status: "finalizada"
+            })
+            .eq("id", id);
+
+        if (error) {
+            alert("Erro ao registrar placar: " + error.message);
+            return;
+        }
+
+        alert("Placar registrado!");
+        await carregarPartidas();
+    }
+
+    // EXCLUIR PARTIDA
+    async function excluirPartida(id) {
+        if (!confirm("Tem certeza que deseja excluir esta partida?")) {
+            return;
+        }
+
+        const { error } = await db
+            .from("partidas")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            alert("Erro ao excluir: " + error.message);
+            return;
+        }
+
+        await carregarPartidas();
+    }
+
+    // PROTEGER TEXTO EXIBIDO NO HTML
+    function escapar(valor) {
+        return String(valor).replace(/[&<>"']/g, caractere => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[caractere]);
+    }
+
+    // VERIFICAR SESSÃO SALVA
+    async function iniciar() {
+        const { data, error } = await db.auth.getSession();
+
+        if (error) {
+            loginMessage.textContent = "Erro ao verificar sessão.";
+            return;
+        }
+
+        if (data.session) {
+            await verificarUsuario(data.session.user);
+        }
+    }
+
+    iniciar();
+</script>
+
+</body>
+</html>
+
