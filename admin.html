@@ -228,6 +228,13 @@
             color: var(--gold-light);
         }
 
+        .new-team-note {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+            margin: -5px 0 15px;
+        }
+
         .hidden {
             display: none !important;
         }
@@ -306,15 +313,27 @@
 
             <form id="matchForm">
 
-                <label for="adversarioNome">Nome do adversário</label>
-                <input type="text" id="adversarioNome" placeholder="Ex.: União Tiradentes" maxlength="100" required>
+                <label for="adversarioExistente">Adversário</label>
+                <select id="adversarioExistente" required>
+                    <option value="">Carregando adversários...</option>
+                </select>
+                <div class="file-help">Selecione um time que já está cadastrado. Não precisa cadastrar o mesmo adversário novamente.</div>
 
-                <label for="instagram">Instagram do adversário</label>
-                <input type="url" id="instagram" placeholder="https://instagram.com/time (para adversário novo)">
+                <button class="secondary" type="button" id="toggleNovoTime" style="width:100%;margin-bottom:16px;">
+                    + Cadastrar um adversário novo
+                </button>
 
-                <label for="escudo">Escudo do adversário</label>
-                <input type="file" id="escudo" accept="image/png,image/jpeg,image/webp">
-                <div class="file-help">Para adversário novo, envie PNG, JPG ou WEBP (máximo de 5 MB). Se já estiver cadastrado, o painel reutiliza o cadastro existente.</div>
+                <div id="novoTimeBox" class="hidden">
+                    <label for="adversarioNome">Nome do novo adversário</label>
+                    <input type="text" id="adversarioNome" placeholder="Ex.: União Tiradentes" maxlength="100">
+
+                    <label for="instagram">Instagram do adversário</label>
+                    <input type="url" id="instagram" placeholder="https://instagram.com/time">
+
+                    <label for="escudo">Escudo do adversário</label>
+                    <input type="file" id="escudo" accept="image/png,image/jpeg,image/webp">
+                    <div class="file-help">PNG, JPG ou WEBP (máximo de 5 MB).</div>
+                </div>
 
                 <div class="grid">
                     <div>
@@ -392,6 +411,7 @@
         }
 
         mostrarPainel();
+        await carregarTimes();
         await carregarPartidas();
         return true;
     }
@@ -429,41 +449,96 @@
         loginMessage.textContent = "Você saiu do painel.";
     }
 
-    // CADASTRAR PARTIDA (REUTILIZA ADVERSÁRIO EXISTENTE)
+    // CARREGAR ADVERSÁRIOS JÁ CADASTRADOS
+    async function carregarTimes() {
+        const select = document.getElementById("adversarioExistente");
+        const valorAtual = select.value;
+
+        const { data, error } = await db
+            .from("times")
+            .select("id, nome")
+            .order("nome", { ascending: true });
+
+        if (error) {
+            select.innerHTML = '<option value="">Erro ao carregar adversários</option>';
+            formMessage.textContent = "Erro ao carregar adversários: " + error.message;
+            return;
+        }
+
+        select.innerHTML = '<option value="">Selecione um adversário cadastrado</option>';
+
+        (data || []).forEach(time => {
+            const option = document.createElement("option");
+            option.value = String(time.id);
+            option.textContent = time.nome;
+            select.appendChild(option);
+        });
+
+        if (valorAtual && [...select.options].some(option => option.value === valorAtual)) {
+            select.value = valorAtual;
+        }
+    }
+
+    // ALTERNAR ENTRE TIME EXISTENTE E CADASTRO DE TIME NOVO
+    document.getElementById("toggleNovoTime").addEventListener("click", () => {
+        const box = document.getElementById("novoTimeBox");
+        const abrir = box.classList.contains("hidden");
+        box.classList.toggle("hidden", !abrir);
+        document.getElementById("toggleNovoTime").textContent =
+            abrir ? "Voltar para adversários cadastrados" : "+ Cadastrar um adversário novo";
+        document.getElementById("adversarioExistente").required = !abrir;
+        document.getElementById("adversarioNome").required = abrir;
+        document.getElementById("instagram").required = abrir;
+        document.getElementById("escudo").required = abrir;
+        formMessage.textContent = "";
+    });
+
+    // CADASTRAR PARTIDA
     document.getElementById("matchForm").addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const saveBtn = document.getElementById("saveBtn");
+        const novoTimeAtivo = !document.getElementById("novoTimeBox").classList.contains("hidden");
+        const adversarioSelecionado = document.getElementById("adversarioExistente").value;
         const nome = document.getElementById("adversarioNome").value.trim();
         const instagram = document.getElementById("instagram").value.trim();
         const arquivo = document.getElementById("escudo").files[0];
 
-        if (!nome) {
-            formMessage.textContent = "Informe o nome do adversário.";
+        if (!novoTimeAtivo && !adversarioSelecionado) {
+            formMessage.textContent = "Selecione um adversário cadastrado.";
+            return;
+        }
+
+        if (novoTimeAtivo && !nome) {
+            formMessage.textContent = "Informe o nome do novo adversário.";
             return;
         }
 
         saveBtn.disabled = true;
-        saveBtn.textContent = "VERIFICANDO ADVERSÁRIO...";
+        saveBtn.textContent = "PREPARANDO PARTIDA...";
 
         try {
-            // Primeiro procura o time pelo nome para evitar cadastro duplicado.
-            const { data: timeExistente, error: buscaError } = await db
-                .from("times")
-                .select("id")
-                .ilike("nome", nome)
-                .maybeSingle();
-
-            if (buscaError) {
-                throw new Error("Não foi possível verificar os adversários: " + buscaError.message);
-            }
-
             let timeId;
 
-            if (timeExistente) {
-                timeId = timeExistente.id;
-                formMessage.textContent = "Adversário já cadastrado. Reutilizando o cadastro existente...";
+            if (!novoTimeAtivo) {
+                // Usa diretamente o ID do adversário selecionado; nenhum cadastro é criado.
+                timeId = Number(adversarioSelecionado);
             } else {
+                // Confere o nome antes de criar para impedir duplicidade.
+                const { data: timeExistente, error: buscaError } = await db
+                    .from("times")
+                    .select("id")
+                    .ilike("nome", nome)
+                    .maybeSingle();
+
+                if (buscaError) {
+                    throw new Error("Não foi possível verificar os adversários: " + buscaError.message);
+                }
+
+                if (timeExistente) {
+                    throw new Error("Esse adversário já está cadastrado. Selecione-o na lista em vez de cadastrá-lo novamente.");
+                }
+
                 if (!instagram) {
                     throw new Error("Informe o Instagram do adversário novo.");
                 }
@@ -518,6 +593,8 @@
                 }
 
                 timeId = novoTime.id;
+                await carregarTimes();
+                document.getElementById("adversarioExistente").value = String(timeId);
             }
 
             saveBtn.textContent = "CADASTRANDO PARTIDA...";
@@ -543,6 +620,9 @@
 
             formMessage.textContent = "Partida cadastrada com sucesso!";
             document.getElementById("matchForm").reset();
+            document.getElementById("novoTimeBox").classList.add("hidden");
+            document.getElementById("toggleNovoTime").textContent = "+ Cadastrar um adversário novo";
+            await carregarTimes();
             await carregarPartidas();
 
         } catch (error) {
