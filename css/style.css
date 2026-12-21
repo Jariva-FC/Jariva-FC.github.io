@@ -1400,11 +1400,11 @@ footer {
         letter-spacing: 1px;
     }
 
-    .header > .nav {
+    .header .nav {
         display: none;
     }
 
-    .header > .nav.mobile-open {
+    .header .nav.mobile-open {
         display: flex;
         position: absolute;
         top: 100%;
@@ -1422,7 +1422,7 @@ footer {
         z-index: 1001;
     }
 
-    .header > .nav a {
+    .header .nav a {
         font-size: 13px;
     }
 
