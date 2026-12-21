@@ -186,9 +186,8 @@ async function carregarUltimoResultado() {
     const link = document.getElementById("resultOpponentLink");
 
     if (!imagem || !link) {
-        console.error("Elementos do último resultado não encontrados.");
-        return;
-    }
+    return;
+}
 
     imagem.src = "https://fykexszruwekjkwexkql.supabase.co/storage/v1/object/public/escudos-adversarios/uniao_tiradentes.jpg";
 
