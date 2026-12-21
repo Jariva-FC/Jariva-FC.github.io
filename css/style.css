@@ -2292,3 +2292,74 @@ footer {
         font-size: 11px;
     }
 }
+
+/* =================================
+   JARIVA FC — VISUAL MAIS ARREDONDADO
+================================= */
+
+/* Botões */
+.button,
+.instagram-button {
+    border-radius: 999px;
+}
+
+/* Próximo jogo */
+.match-card {
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+/* Resultado */
+.result-content {
+    border-radius: 24px;
+}
+
+/* Estatísticas da página inicial */
+.stat-box {
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+/* Estatísticas da página de jogos */
+.games-stat {
+    border-radius: 18px;
+}
+
+/* Cards das partidas */
+.game-card {
+    border-radius: 22px;
+    overflow: hidden;
+}
+
+/* Escudos e espaços de adversários */
+.opponent-logo {
+    border-radius: 50%;
+}
+
+/* Avatares */
+.player-avatar {
+    border-radius: 50%;
+}
+
+/* Patrocinadores */
+.sponsor-card {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+/* Menu mobile */
+.nav.mobile-open {
+    border-radius: 0 0 20px 20px;
+}
+
+/* Transições suaves */
+.game-card,
+.games-stat,
+.stat-box,
+.sponsor-card,
+.match-card,
+.button,
+.instagram-button {
+    transition: border-radius .3s ease, transform .3s ease,
+                background .3s ease, border-color .3s ease;
+}
