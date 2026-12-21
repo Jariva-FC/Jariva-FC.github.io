@@ -310,11 +310,11 @@
                 <input type="text" id="adversarioNome" placeholder="Ex.: União Tiradentes" maxlength="100" required>
 
                 <label for="instagram">Instagram do adversário</label>
-                <input type="url" id="instagram" placeholder="https://instagram.com/time" required>
+                <input type="url" id="instagram" placeholder="https://instagram.com/time (para adversário novo)">
 
                 <label for="escudo">Escudo do adversário</label>
-                <input type="file" id="escudo" accept="image/png,image/jpeg,image/webp" required>
-                <div class="file-help">Envie PNG, JPG ou WEBP (máximo de 5 MB).</div>
+                <input type="file" id="escudo" accept="image/png,image/jpeg,image/webp">
+                <div class="file-help">Para adversário novo, envie PNG, JPG ou WEBP (máximo de 5 MB). Se já estiver cadastrado, o painel reutiliza o cadastro existente.</div>
 
                 <div class="grid">
                     <div>
@@ -429,7 +429,7 @@
         loginMessage.textContent = "Você saiu do painel.";
     }
 
-    // CADASTRAR ADVERSÁRIO E PARTIDA
+    // CADASTRAR PARTIDA (REUTILIZA ADVERSÁRIO EXISTENTE)
     document.getElementById("matchForm").addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -438,64 +438,92 @@
         const instagram = document.getElementById("instagram").value.trim();
         const arquivo = document.getElementById("escudo").files[0];
 
-        if (!arquivo) {
-            formMessage.textContent = "Selecione o escudo do adversário.";
-            return;
-        }
-
-        if (!["image/png", "image/jpeg", "image/webp"].includes(arquivo.type)) {
-            formMessage.textContent = "O escudo precisa estar em PNG, JPG ou WEBP.";
-            return;
-        }
-
-        if (arquivo.size > 5 * 1024 * 1024) {
-            formMessage.textContent = "O escudo deve ter no máximo 5 MB.";
+        if (!nome) {
+            formMessage.textContent = "Informe o nome do adversário.";
             return;
         }
 
         saveBtn.disabled = true;
-        saveBtn.textContent = "ENVIANDO ESCUDO...";
+        saveBtn.textContent = "VERIFICANDO ADVERSÁRIO...";
 
         try {
-            const extensao = arquivo.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
-            const caminho = "times/" + crypto.randomUUID() + "." + extensao;
+            // Primeiro procura o time pelo nome para evitar cadastro duplicado.
+            const { data: timeExistente, error: buscaError } = await db
+                .from("times")
+                .select("id")
+                .ilike("nome", nome)
+                .maybeSingle();
 
-            const { error: uploadError } = await db.storage
-                .from("escudos")
-                .upload(caminho, arquivo, {
-                    cacheControl: "3600",
-                    upsert: false,
-                    contentType: arquivo.type
-                });
-
-            if (uploadError) {
-                throw new Error("Erro ao enviar escudo: " + uploadError.message);
+            if (buscaError) {
+                throw new Error("Não foi possível verificar os adversários: " + buscaError.message);
             }
 
-            const { data: urlData } = db.storage
-                .from("escudos")
-                .getPublicUrl(caminho);
+            let timeId;
 
-            saveBtn.textContent = "CADASTRANDO TIME...";
+            if (timeExistente) {
+                timeId = timeExistente.id;
+                formMessage.textContent = "Adversário já cadastrado. Reutilizando o cadastro existente...";
+            } else {
+                if (!instagram) {
+                    throw new Error("Informe o Instagram do adversário novo.");
+                }
 
-            const { data: time, error: timeError } = await db
-                .from("times")
-                .insert({
-                    nome: nome,
-                    instagram_url: instagram,
-                    escudo_url: urlData.publicUrl
-                })
-                .select("id")
-                .single();
+                if (!arquivo) {
+                    throw new Error("Selecione o escudo do adversário novo.");
+                }
 
-            if (timeError) {
-                throw new Error("Escudo enviado, mas não foi possível cadastrar o adversário: " + timeError.message);
+                if (!["image/png", "image/jpeg", "image/webp"].includes(arquivo.type)) {
+                    throw new Error("O escudo precisa estar em PNG, JPG ou WEBP.");
+                }
+
+                if (arquivo.size > 5 * 1024 * 1024) {
+                    throw new Error("O escudo deve ter no máximo 5 MB.");
+                }
+
+                saveBtn.textContent = "ENVIANDO ESCUDO...";
+
+                const extensao = arquivo.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "");
+                const caminho = "times/" + crypto.randomUUID() + "." + extensao;
+
+                const { error: uploadError } = await db.storage
+                    .from("escudos")
+                    .upload(caminho, arquivo, {
+                        cacheControl: "3600",
+                        upsert: false,
+                        contentType: arquivo.type
+                    });
+
+                if (uploadError) {
+                    throw new Error("Erro ao enviar escudo: " + uploadError.message);
+                }
+
+                const { data: urlData } = db.storage
+                    .from("escudos")
+                    .getPublicUrl(caminho);
+
+                saveBtn.textContent = "CADASTRANDO ADVERSÁRIO...";
+
+                const { data: novoTime, error: timeError } = await db
+                    .from("times")
+                    .insert({
+                        nome: nome,
+                        instagram_url: instagram,
+                        escudo_url: urlData.publicUrl
+                    })
+                    .select("id")
+                    .single();
+
+                if (timeError) {
+                    throw new Error("Escudo enviado, mas não foi possível cadastrar o adversário: " + timeError.message);
+                }
+
+                timeId = novoTime.id;
             }
 
             saveBtn.textContent = "CADASTRANDO PARTIDA...";
 
             const partida = {
-                adversario_id: time.id,
+                adversario_id: timeId,
                 data_partida: document.getElementById("data").value,
                 hora_partida: document.getElementById("hora").value,
                 competicao: document.getElementById("competicao").value.trim(),
@@ -510,10 +538,10 @@
                 .insert(partida);
 
             if (partidaError) {
-                throw new Error("Adversário cadastrado, mas houve erro ao criar a partida: " + partidaError.message);
+                throw new Error("Adversário localizado/cadastrado, mas houve erro ao criar a partida: " + partidaError.message);
             }
 
-            formMessage.textContent = "Adversário e partida cadastrados com sucesso!";
+            formMessage.textContent = "Partida cadastrada com sucesso!";
             document.getElementById("matchForm").reset();
             await carregarPartidas();
 
