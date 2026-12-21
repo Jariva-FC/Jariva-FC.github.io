@@ -2363,3 +2363,43 @@ footer {
     transition: border-radius .3s ease, transform .3s ease,
                 background .3s ease, border-color .3s ease;
 }
+
+/* BOTÃO VER TODOS OS JOGOS */
+.result-footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    padding: 13px 24px;
+
+    background: linear-gradient(135deg, #d4ad61, #b88a3b);
+    color: #080b09;
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-decoration: none;
+
+    border-radius: 999px;
+    border: 1px solid #d4ad61;
+
+    box-shadow: 0 5px 18px rgba(184, 138, 59, 0.22);
+
+    transition: all .3s ease;
+}
+
+.result-footer a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(184, 138, 59, 0.4);
+    background: #e5c47e;
+}
+
+/* BOTÃO NO CELULAR */
+@media (max-width: 600px) {
+    .result-footer a {
+        padding: 13px 22px;
+        font-size: 11px;
+        margin-top: 12px;
+    }
+}
