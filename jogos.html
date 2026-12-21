@@ -1,15 +1,21 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Confira todos os jogos, resultados e estatísticas do Jariva FC.">
 
     <title>Jogos | Jariva FC</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
 
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -21,6 +27,7 @@
 
         <a href="index.html" class="brand">
             <img src="img/escudo.png" alt="Jariva FC">
+
             <div>
                 <strong>JARIVA FC</strong>
                 <span>FUTEBOL CLUBE</span>
@@ -30,6 +37,7 @@
         <nav class="nav">
             <a href="index.html">Início</a>
             <a href="jogos.html" class="active">Jogos</a>
+            <a href="index.html#artilharia">Artilharia</a>
             <a href="index.html#patrocinadores">Patrocinadores</a>
         </nav>
 
@@ -40,9 +48,14 @@
             class="instagram-button"
         >
             Instagram ↗
-               </a>
+        </a>
 
-        <button class="menu-button" id="menuButton" aria-label="Abrir menu">
+        <button
+            class="menu-button"
+            id="menuButton"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+        >
             ☰
         </button>
 
@@ -50,8 +63,6 @@
 </header>
 
 <main>
-
-    <!-- TÍTULO -->
 
     <section class="games-hero">
         <div class="container">
@@ -68,52 +79,52 @@
         </div>
     </section>
 
-
-    <!-- ESTATÍSTICAS -->
+    <!-- ESTATÍSTICAS AUTOMÁTICAS -->
 
     <section class="games-stats">
-    <div class="container games-stats-grid">
 
-        <div class="games-stat">
-            <strong id="totalJogos">0</strong>
-            <span>JOGOS</span>
+        <div class="container games-stats-grid">
+
+            <div class="games-stat">
+                <strong id="totalJogos">—</strong>
+                <span>JOGOS</span>
+            </div>
+
+            <div class="games-stat">
+                <strong id="totalVitorias">—</strong>
+                <span>VITÓRIAS</span>
+            </div>
+
+            <div class="games-stat">
+                <strong id="totalEmpates">—</strong>
+                <span>EMPATES</span>
+            </div>
+
+            <div class="games-stat">
+                <strong id="totalDerrotas">—</strong>
+                <span>DERROTAS</span>
+            </div>
+
+            <div class="games-stat">
+                <strong id="totalGolsMarcados">—</strong>
+                <span>GOLS MARCADOS</span>
+            </div>
+
+            <div class="games-stat">
+                <strong id="totalGolsSofridos">—</strong>
+                <span>GOLS SOFRIDOS</span>
+            </div>
+
+            <div class="games-stat">
+                <strong id="saldoGols">—</strong>
+                <span>SALDO DE GOLS</span>
+            </div>
+
         </div>
 
-        <div class="games-stat">
-            <strong id="totalVitorias">0</strong>
-            <span>VITÓRIAS</span>
-        </div>
+    </section>
 
-        <div class="games-stat">
-            <strong id="totalEmpates">0</strong>
-            <span>EMPATES</span>
-        </div>
-
-        <div class="games-stat">
-            <strong id="totalDerrotas">0</strong>
-            <span>DERROTAS</span>
-        </div>
-
-        <div class="games-stat">
-            <strong id="totalGolsMarcados">0</strong>
-            <span>GOLS MARCADOS</span>
-        </div>
-
-        <div class="games-stat">
-            <strong id="totalGolsSofridos">0</strong>
-            <span>GOLS SOFRIDOS</span>
-        </div>
-
-        <div class="games-stat">
-            <strong id="saldoGols">0</strong>
-            <span>SALDO DE GOLS</span>
-        </div>
-
-    </div>
-</section>
-
-
-    <!-- JOGOS -->
+    <!-- LISTA DE JOGOS -->
 
     <section class="games-list-section">
 
@@ -124,16 +135,15 @@
                 <h2>HISTÓRICO DE JOGOS</h2>
             </div>
 
-
             <div id="gamesContainer">
-    <p>Carregando jogos do Jariva...</p>
-</div>
+                <p>Carregando jogos do Jariva...</p>
+            </div>
+
         </div>
 
     </section>
 
 </main>
-
 
 <footer class="footer">
 
@@ -153,7 +163,6 @@
         </a>
 
     </div>
-
 
 </footer>
 
