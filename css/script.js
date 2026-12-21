@@ -180,3 +180,36 @@ async function carregarJogos() {
 }
 
 carregarJogos();
+// Carregar escudo e Instagram do adversário no último resultado
+async function carregarUltimoResultado() {
+    const imagem = document.getElementById("resultOpponentCrest");
+    const link = document.getElementById("resultOpponentLink");
+
+    if (!imagem || !link || typeof supabaseClient === "undefined") return;
+
+    const { data, error } = await supabaseClient
+        .from("times")
+        .select("nome, escudo_url, instagram_url")
+        .eq("nome", "União Tiradentes")
+        .maybeSingle();
+
+    if (error || !data) {
+        console.error("Erro ao carregar escudo do último resultado:", error);
+        return;
+    }
+
+    if (data.escudo_url) {
+        imagem.src = data.escudo_url;
+    }
+
+    if (data.instagram_url) {
+        link.href = data.instagram_url;
+    } else {
+        link.removeAttribute("href");
+        link.removeAttribute("target");
+    }
+
+    imagem.alt = `Escudo do ${data.nome}`;
+}
+
+carregarUltimoResultado();
